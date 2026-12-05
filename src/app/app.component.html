@@ -50,13 +50,6 @@
   </section>
 
   <section>
-    <h2>Missing / non-numeric value</h2>
-    <div class="row">
-      <circle-chart [value]="pending()" [maxValue]="100" color="#7c3aed" bgColor="#ede9fe" [gradientColoring]="true" [dimensionsInPixels]="140" />
-    </div>
-  </section>
-
-  <section>
     <h2>Reactive updates</h2>
     <div class="row">
       <circle-chart
@@ -72,5 +65,12 @@
       Value: {{ liveValue() }}
       <input type="range" min="0" max="10" [value]="liveValue()" (input)="onLiveValueChange($event)" />
     </label>
+  </section>
+
+  <section>
+    <h2>Missing / non-numeric value</h2>
+    <div class="row">
+      <circle-chart [value]="pending()" [maxValue]="100" color="#7c3aed" bgColor="#ede9fe" [gradientColoring]="true" [dimensionsInPixels]="140" />
+    </div>
   </section>
 </main>
