@@ -41,6 +41,22 @@
   </section>
 
   <section>
+    <h2>Large values</h2>
+    <div class="row">
+      <circle-chart [value]="8640" [maxValue]="10000" color="#0f766e" bgColor="#ccfbf1" [dimensionsInPixels]="200" />
+      <circle-chart [value]="1234" [maxValue]="5000" color="#be123c" bgColor="#ffe4e6" [gradientColoring]="true" [dimensionsInPixels]="140" />
+      <circle-chart [value]="86" [maxValue]="100" color="#0076ff" bgColor="#e7e9ed" [dimensionsInPixels]="45" />
+    </div>
+  </section>
+
+  <section>
+    <h2>Missing / non-numeric value</h2>
+    <div class="row">
+      <circle-chart [value]="pending()" [maxValue]="100" color="#7c3aed" bgColor="#ede9fe" [gradientColoring]="true" [dimensionsInPixels]="140" />
+    </div>
+  </section>
+
+  <section>
     <h2>Reactive updates</h2>
     <div class="row">
       <circle-chart

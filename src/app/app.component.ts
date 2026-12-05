@@ -12,6 +12,9 @@ export class AppComponent {
   /** Drives the live chart, to show that the chart tracks input changes. */
   readonly liveValue = signal(3);
 
+  /** Stands in for a value that has not loaded yet. */
+  readonly pending = signal<number | undefined>(undefined);
+
   onLiveValueChange(event: Event): void {
     this.liveValue.set(Number((event.target as HTMLInputElement).value));
   }

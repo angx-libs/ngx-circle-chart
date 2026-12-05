@@ -41,6 +41,10 @@ export function createInnerTextPlugin(readOptions: () => InnerTextOptions): Plug
       let valueSize = Math.round(options.baseSize * VALUE_SIZE_RATIO);
       let maxValueSize = Math.round(options.baseSize * MAX_VALUE_SIZE_RATIO);
 
+      // Measure (and draw) inside one save/restore so the plugin never leaves a
+      // font behind on the context chart.js shares between its own draw calls.
+      ctx.save();
+
       const measure = () => {
         ctx.font = toFontString(VALUE_WEIGHT, valueSize, options.fontFamily);
         const valueWidth = ctx.measureText(options.value).width;
@@ -49,8 +53,11 @@ export function createInnerTextPlugin(readOptions: () => InnerTextOptions): Plug
         return {
           valueWidth,
           maxValueWidth,
-          width: Math.max(valueWidth, maxValueWidth),
-          height: (valueSize + maxValueSize) * LINE_HEIGHT_RATIO,
+          // The two runs are drawn side by side on a single line, so the box
+          // that has to fit the hole is as wide as both together and only as
+          // tall as the larger of the two.
+          width: valueWidth + maxValueWidth,
+          height: Math.max(valueSize, maxValueSize) * LINE_HEIGHT_RATIO,
         };
       };
 
@@ -65,7 +72,6 @@ export function createInnerTextPlugin(readOptions: () => InnerTextOptions): Plug
       const startX = chart.width / 2 - (box.valueWidth + box.maxValueWidth) / 2;
       const centerY = chart.height / 2;
 
-      ctx.save();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 

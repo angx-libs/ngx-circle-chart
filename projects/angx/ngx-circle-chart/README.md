@@ -61,13 +61,17 @@ The chart updates automatically whenever an input changes — bind a signal and 
 
 | Input | Type | Default | Description |
 |---|---|---|---|
-| `value` | `number` | *required* | Current value. Clamped into `[0, maxValue]`. |
-| `maxValue` | `number` | *required* | Value that represents a full circle. |
+| `value` | `number` | *required* | Current value. Clamped into `[0, maxValue]` for the arc. |
+| `maxValue` | `number` | *required* | Value that represents a full circle. Negative values are treated as `0`. |
 | `color` | `string` | `'#0076ff'` | Progress arc and value text. |
 | `bgColor` | `string` | `'#e7e9ed'` | Background track, and (darkened) the `/maxValue` text. |
 | `gradientColoring` | `boolean` | `false` | Fade the arc from `color` towards `bgColor`. |
 | `dimensionsInPixels` | `number` | `45` | Width and height, in CSS pixels. |
 | `fontFamily` | `string` | system stack | Font used for the centre label. |
+
+A numeric input that is `null`, `undefined` or not a number — which is what a
+binding holds while its data loads — is read as `0`, so the chart draws an empty
+ring instead of failing.
 
 ## Migrating from 3.x
 
@@ -79,6 +83,21 @@ The chart updates automatically whenever an input changes — bind a signal and 
 - `value` and `maxValue` are now **required** inputs — the compiler will tell you if one is missing.
 - New optional `fontFamily` input.
 - Inputs are signal-based internally; template bindings are unchanged.
+
+### Fixed in 4.1.0
+
+- The centre label was measured against the wrong layout: its width was taken as
+  the wider of the two runs rather than both side by side. Anything longer than
+  about three characters overflowed the ring and was clipped — `8640/10000` at
+  200px drew 240px of text into a 170px hole. Labels now fit at any value, and
+  short labels sit a little larger in the ring because the fit is no longer
+  skewed by the mismeasured box.
+- A `value` or `maxValue` that was `null`, `undefined` or non-numeric produced
+  `NaN`, and with `gradientColoring` on that reached `createLinearGradient`,
+  which throws on non-finite numbers. A chart bound to data that had not loaded
+  yet blew up mid-draw and rendered nothing. Such values now read as `0`.
+- The label no longer leaves the font it measured with on the canvas context
+  that chart.js reuses for its own drawing.
 
 ### Fixed in 4.0.0
 

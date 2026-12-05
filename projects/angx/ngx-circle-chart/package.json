@@ -1,6 +1,6 @@
 {
   "name": "@angx/ngx-circle-chart",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "Beautiful, auto-scaling circle (doughnut) progress chart for Angular, with optional gradient colouring.",
   "license": "MIT",
   "author": {

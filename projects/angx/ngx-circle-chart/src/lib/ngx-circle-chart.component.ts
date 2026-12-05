@@ -24,14 +24,27 @@ import { createInnerTextPlugin } from './circle-inner-text';
 /** Fraction of the host size occupied by the background track. */
 const TRACK_SCALE = 0.96;
 
+/** Default for `dimensionsInPixels`, also the fallback for a non-finite one. */
+const DEFAULT_DIMENSIONS = 45;
+
+/**
+ * `numberAttribute` yields `NaN` for `null`, `undefined` and anything that is
+ * not numeric, which is what a template binding holds while its data loads.
+ * Left alone that `NaN` reaches canvas APIs that reject non-finite numbers, so
+ * every number read from an input passes through here first.
+ */
+function toFinite(value: number, fallback = 0): number {
+  return Number.isFinite(value) ? value : fallback;
+}
+
 @Component({
   selector: 'circle-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="circle-chart"
-      [style.width.px]="dimensionsInPixels()"
-      [style.height.px]="dimensionsInPixels()"
+      [style.width.px]="safeDimensions()"
+      [style.height.px]="safeDimensions()"
     >
       <div class="circle-chart__layer circle-chart__layer--track">
         <canvas #track></canvas>
@@ -88,15 +101,32 @@ export class NgxCircleChartComponent {
   readonly gradientColoring = input(false, { transform: booleanAttribute });
 
   /** Width and height of the chart, in CSS pixels. */
-  readonly dimensionsInPixels = input(45, { transform: numberAttribute });
+  readonly dimensionsInPixels = input(DEFAULT_DIMENSIONS, { transform: numberAttribute });
 
   /** Font stack used for the label inside the circle. */
   readonly fontFamily = input('system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
 
+  /** `value`, with a non-finite binding treated as `0`. */
+  private readonly safeValue = computed(() => toFinite(this.value()));
+
+  /** `maxValue`, never negative and never non-finite. */
+  private readonly safeMaxValue = computed(() => Math.max(toFinite(this.maxValue()), 0));
+
+  /** Chart size in CSS pixels, never negative and never non-finite. */
+  protected readonly safeDimensions = computed(() =>
+    Math.max(toFinite(this.dimensionsInPixels(), DEFAULT_DIMENSIONS), 0),
+  );
+
+  /** Fraction of the ring that is filled, in `[0, 1]`. */
+  private readonly progress = computed(() => {
+    const max = this.safeMaxValue();
+    return max === 0 ? 0 : Math.min(Math.max(this.safeValue(), 0), max) / max;
+  });
+
   /** `[filled, remaining]`, clamped so a value above `maxValue` cannot wrap. */
   private readonly segments = computed(() => {
-    const max = Math.max(this.maxValue(), 0);
-    const filled = Math.min(Math.max(this.value(), 0), max);
+    const max = this.safeMaxValue();
+    const filled = Math.min(Math.max(this.safeValue(), 0), max);
     return [filled, max - filled];
   });
 
@@ -187,12 +217,12 @@ export class NgxCircleChartComponent {
       },
       plugins: [
         createInnerTextPlugin(() => ({
-          value: `${this.value()}`,
-          maxValue: `/${this.maxValue()}`,
+          value: `${this.safeValue()}`,
+          maxValue: `/${this.safeMaxValue()}`,
           valueColor: this.color(),
           maxValueColor: this.bgColor(),
           fontFamily: this.fontFamily(),
-          baseSize: this.dimensionsInPixels() * TRACK_SCALE,
+          baseSize: this.safeDimensions() * TRACK_SCALE,
         })),
       ],
     };
@@ -218,13 +248,13 @@ export class NgxCircleChartComponent {
       return null;
     }
 
-    const max = Math.max(this.maxValue(), 0);
-    const progress = max === 0 ? 0 : Math.min(Math.max(this.value(), 0), max) / max;
+    const progress = this.progress();
 
     // At 100% the arc's end meets its start, so the gradient axis collapses to
     // a single point and the canvas renders it as a near-empty wash. A full
-    // ring has no direction to fade along, so draw it solid instead.
-    if (progress >= 1) {
+    // ring has no direction to fade along, so draw it solid instead. The same
+    // is true of an empty ring, which has no arc to fade at all.
+    if (progress <= 0 || progress >= 1) {
       return null;
     }
 
