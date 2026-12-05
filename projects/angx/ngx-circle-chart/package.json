@@ -3,8 +3,11 @@
   "version": "4.0.1",
   "description": "Beautiful, auto-scaling circle (doughnut) progress chart for Angular, with optional gradient colouring.",
   "license": "MIT",
-  "author": "Abhishek Singh",
-  "homepage": "https://github.com/angx-libs/ngx-circle-chart#readme",
+  "author": {
+    "name": "Abhishek Singh",
+    "url": "https://coderabhi.in"
+  },
+  "homepage": "https://coderabhi.in/ngx-circle-chart.html",
   "bugs": {
     "url": "https://github.com/angx-libs/ngx-circle-chart/issues"
   },
